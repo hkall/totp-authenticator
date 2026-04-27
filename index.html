@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TOTP认证器</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 TOTP认证器</h1>
+            <p class="subtitle">免费开源 · 离线可用</p>
+        </header>
+
+        <div id="timer-container" class="timer-container">
+            <div class="timer-ring">
+                <svg viewBox="0 0 100 100">
+                    <circle class="timer-bg" cx="50" cy="50" r="45"/>
+                    <circle id="timer-progress" class="timer-progress" cx="50" cy="50" r="45"/>
+                </svg>
+                <span id="timer-text" class="timer-text">30</span>
+            </div>
+        </div>
+
+        <div id="accounts-list" class="accounts-list"></div>
+
+        <button id="add-account-btn" class="add-btn">
+            <span>+</span> 添加账户
+        </button>
+
+        <div class="footer">
+            <p>数据仅存储在本地浏览器，不会上传服务器</p>
+        </div>
+    </div>
+
+    <!-- 添加账户模态框 -->
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <h2>添加账户</h2>
+            <div class="form-group">
+                <label for="account-name">账户名称</label>
+                <input type="text" id="account-name" placeholder="例如: GitHub、Google">
+            </div>
+            <div class="form-group">
+                <label for="account-key">密钥 (Secret Key)</label>
+                <input type="text" id="account-key" placeholder="输入或粘贴密钥" style="text-transform: uppercase;">
+                <small>密钥通常是16-32位字母和数字，空格会自动忽略</small>
+            </div>
+            <div class="form-group">
+                <label for="account-issuer">发行者 (可选)</label>
+                <input type="text" id="account-issuer" placeholder="例如: GitHub">
+            </div>
+            <div class="modal-buttons">
+                <button id="cancel-btn" class="btn btn-secondary">取消</button>
+                <button id="save-btn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="toast"></div>
+
+    <script src="totp.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
