@@ -10,9 +10,6 @@ class TOTPApp {
         this.init();
     }
 
-    /**
-     * 初始化应用
-     */
     init() {
         this.bindEvents();
         this.renderAccounts();
