@@ -15,6 +15,13 @@ class TOTPApp {
         this.renderAccounts();
         this.startTimer();
 
+        // 页面从后台恢复时立即刷新
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                this.refreshIfNeeded();
+            }
+        });
+
         // 注册 Service Worker（用于PWA）
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js').catch(() => {
@@ -261,8 +268,19 @@ class TOTPApp {
      * 启动计时器
      */
     startTimer() {
+        let lastCounter = Math.floor(Date.now() / 1000 / 30);
+
         const update = async () => {
-            const remaining = TOTP.getRemainingSeconds();
+            const now = Date.now();
+            const nowCounter = Math.floor(now / 1000 / 30);
+
+            // 时间窗口变化时更新验证码
+            if (nowCounter !== lastCounter) {
+                lastCounter = nowCounter;
+                await this.updateCodes();
+            }
+
+            const remaining = 30 - Math.floor((now / 1000) % 30);
 
             // 更新计时器显示
             document.getElementById('timer-text').textContent = remaining;
@@ -280,15 +298,44 @@ class TOTPApp {
                 progress.style.stroke = '#4a90d9';
                 document.getElementById('timer-text').style.color = '#4a90d9';
             }
-
-            // 每次进入新的时间周期时更新验证码
-            if (remaining === 30) {
-                await this.updateCodes();
-            }
         };
 
         update();
         this.currentTimer = setInterval(update, 1000);
+    }
+
+    /**
+     * 页面恢复时按需刷新
+     */
+    async refreshIfNeeded() {
+        const nowCounter = Math.floor(Date.now() / 1000 / 30);
+        const cards = document.querySelectorAll('.account-card');
+
+        for (const card of cards) {
+            const account = this.accounts.find(acc => acc.id === card.dataset.id);
+            if (account) {
+                const code = await TOTP.generate(account.key);
+                const formattedCode = `${code.slice(0, 3)} ${code.slice(3)}`;
+                const codeEl = card.querySelector('.account-code');
+                codeEl.textContent = formattedCode;
+            }
+        }
+
+        // 更新计时器显示
+        const remaining = 30 - Math.floor((Date.now() / 1000) % 30);
+        document.getElementById('timer-text').textContent = remaining;
+
+        const progress = document.getElementById('timer-progress');
+        const offset = 283 - (remaining / 30) * 283;
+        progress.style.strokeDashoffset = offset;
+
+        if (remaining <= 10) {
+            progress.style.stroke = '#e74c3c';
+            document.getElementById('timer-text').style.color = '#e74c3c';
+        } else {
+            progress.style.stroke = '#4a90d9';
+            document.getElementById('timer-text').style.color = '#4a90d9';
+        }
     }
 
     /**
