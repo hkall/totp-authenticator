@@ -12,16 +12,21 @@ class TOTP {
     static base32Decode(base32) {
         const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
-        // 移除空格和转换为小写
-        base32 = base32.replace(/\s/g, '').toUpperCase();
+        // 移除所有空白字符（包括零宽空格等 Unicode 空格）
+        base32 = base32.replace(/[\s​-‍﻿ 　]/g, '').toUpperCase();
+        // 移除填充字符
+        base32 = base32.replace(/=/g, '');
+
+        // 验证是否只包含有效字符
+        for (let i = 0; i < base32.length; i++) {
+            if (alphabet.indexOf(base32[i]) === -1) {
+                throw new Error(`Invalid Base32 character at position ${i}: '${base32[i]}'`);
+            }
+        }
 
         let bits = '';
         for (let i = 0; i < base32.length; i++) {
             const val = alphabet.indexOf(base32[i]);
-            if (val === -1) {
-                // 跳过非法字符（如填充字符 '='）
-                continue;
-            }
             bits += val.toString(2).padStart(5, '0');
         }
 

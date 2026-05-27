@@ -140,7 +140,12 @@ class TOTPApp {
      */
     async saveAccount() {
         const name = document.getElementById('account-name').value.trim();
-        const key = document.getElementById('account-key').value.replace(/\s/g, '').toUpperCase();
+        // 清理密钥：移除所有空白字符（包括零宽空格等）和非法字符
+        let key = document.getElementById('account-key').value;
+        // 移除所有空白字符，包括 Unicode 空格和零宽字符
+        key = key.replace(/[\s​-‍﻿ 　]/g, '').toUpperCase();
+        // 只保留有效的 Base32 字符
+        key = key.replace(/[^A-Z2-7=]/g, '');
         const issuer = document.getElementById('account-issuer').value.trim();
 
         if (!name) {
@@ -153,14 +158,19 @@ class TOTPApp {
             return;
         }
 
-        // 验证Base32格式
-        if (!/^[A-Z2-7]+=*$/.test(key)) {
-            this.showToast('密钥格式不正确，应为Base32编码');
+        // 验证密钥长度（至少需要 8 个字符才能解码出至少 5 个字节）
+        if (key.length < 8) {
+            this.showToast('密钥长度不足，至少需要 8 个字符');
             return;
         }
 
         // 验证密钥是否有效
         try {
+            const decodedKey = TOTP.base32Decode(key);
+            if (decodedKey.length < 5) {
+                this.showToast('密钥解码后长度不足');
+                return;
+            }
             await TOTP.generate(key);
         } catch (e) {
             this.showToast('密钥无效，请检查');
